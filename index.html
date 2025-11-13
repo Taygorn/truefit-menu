@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Truefit Streetwear — Menu</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#06b6d4;
+      --white:#f8fafc; --success:#10b981; --danger:#ef4444;
+    }
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:linear-gradient(180deg,#071025 0%, #071428 100%); color:var(--white);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      padding:20px;
+    }
+    .wrap{max-width:980px;margin:0 auto;}
+    header{Display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    .toolbar{margin-left:auto;display:flex;gap:8px;align-items:center}
+    .btn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:var(--white);cursor:pointer}
+    .input{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--white)}
+    main{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03)}
+    .list{display:grid;gap:10px;max-height:64vh;overflow:auto;padding:6px}
+    .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)}
+    .thumb{width:76px;height:76px;border-radius:8px;background:linear-gradient(135deg,#111827,#0b1220);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+    .meta{flex:1}
+    .title{font-weight:600}
+    .sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .badges{display:flex;gap:6px;align-items:center}
+    .badge{padding:6px 8px;border-radius:999px;font-size:12px}
+    .in{background:rgba(16,185,129,0.12);color:var(--success);border:1px solid rgba(16,185,129,0.12)}
+    .out{background:rgba(239,68,68,0.07);color:var(--danger);border:1px solid rgba(239,68,68,0.06)}
+    .muted{color:var(--muted);font-size:13px}
+    .variant{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .chip{padding:6px 8px;border-radius:8px;font-size:13px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+    footer.small{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+    @media (max-width:880px){ main{grid-template-columns:1fr; } .thumb{display:none} .toolbar{flex-wrap:wrap} }
+    .qrcard{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center}
+    .qrimg{width:200px;height:200px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:white;padding:6px}
+    .linkbox{width:100%;display:flex;gap:8px;align-items:center}
+    .linkbox input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--white)}
+    .small{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Truefit Streetwear — Digital Menu</h1>
+        <p class="lead">Quick menu for customers — shows what is in stock and out of stock</p>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" class="input" placeholder="Search SKU / name / color / size" />
+        <button id="exportBtn" class="btn" title="Export current inventory JSON">Export</button>
+        <label class="btn" style="cursor:pointer">
+          Import
+          <input id="importFile" type="file" accept="application/json" style="display:none" />
+        </label>
+        <button id="hostHelp" class="btn">Host (how-to)</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <strong>Products</strong>
+            <div class="muted" id="counts">—</div>
+          </div>
+          <div class="muted small">No checkout — catalog only</div>
+        </div>
+
+        <div class="list" id="productList" aria-live="polite"></div>
+
+        <footer class="small">Tip: To change stock, edit the inventory JSON in the top-right Import or edit the <code>inventory</code> array in the file and re-upload.</footer>
+      </section>
+
+      <aside class="panel">
+        <div class="qrcard">
+          <div style="font-weight:600">Share link / QR</div>
+          <div class="small">Publish this file on GitHub Pages (or Netlify) — paste the final URL below to create a QR</div>
+
+          <div class="linkbox" style="margin-top:6px">
+            <input id="siteUrl" placeholder="https://your-username.github.io/your-repo/" />
+            <button id="genQr" class="btn">Generate</button>
+          </div>
+
+          <div id="qrWrap" style="margin-top:8px">
+            <img id="qrImg" class="qrimg" alt="QR code will appear here" src="" />
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button id="downloadQr" class="btn">Download QR</button>
+            <button id="copyLink" class="btn">Copy link</button>
+          </div>
+
+          <div style="width:100%;border-top:1px dashed rgba(255,255,255,0.03);padding-top:10px;margin-top:10px">
+            <div style="font-weight:600;margin-bottom:6px">Quick host steps (GitHub Pages)</div>
+            <ol class="small" style="padding-left:16px;margin:0">
+              <li>Create a GitHub repo and add this file as <code>index.html</code>.</li>
+              <li>Go to Settings → Pages → Source → Branch: main → /root → Save.</li>
+              <li>Your site will be at <code>https://USERNAME.github.io/REPO/</code>. Paste that above and click Generate.</li>
+            </ol>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+<script>
+let inventory = [
+  {
+    sku: "SP001",
+    name: "Sweatpant",
+    price: "",
+    img: "",
+    variants: [
+      { color: "Black", size: "S", qty: 6 },
+      { color: "Black", size: "M", qty: 4 },
+      { color: "White", size: "S", qty: 6 },
+      { color: "White", size: "M", qty: 4 },
+      { color: "Gray", size: "S", qty: 0 },
+      { color: "Gray", size: "M", qty: 0 }
+    ]
+  }
+];
+
+const productList = document.getElementById('productList');
+const counts = document.getElementById('counts');
+const search = document.getElementById('search');
+
+function render() {
+  const q = (search.value || '').trim().toLowerCase();
+  productList.innerHTML = '';
+  let totalIn = 0, totalOut = 0, visible = 0;
+  inventory.forEach(prod => {
+    const prodText = (prod.sku + ' ' + prod.name + ' ' + (prod.price||'')).toLowerCase();
+    let variantHtml = '';
+    prod.variants.forEach(v => {
+      const text = (v.color + ' ' + v.size).toLowerCase();
+      if (q && prodText.indexOf(q) === -1 && text.indexOf(q) === -1) return;
+      visible++;
+      const instock = v.qty > 0;
+      if (instock) totalIn++; else totalOut++;
+      variantHtml += `
+        <div class="chip" title="qty: ${v.qty}">
+          ${v.color} • ${v.size} — <strong>${instock? 'In stock':'Out'}</strong>
+        </div>`;
+    });
+    if (variantHtml === '') return;
+    const img = prod.img ? `<img src="${prod.img}" alt="${prod.name}" style="width:100%;height:100%;object-fit:cover;border-radius:6px" />` : `<div style="font-size:12px;text-align:center;color:var(--muted)">No image</div>`;
+    const inCount = prod.variants.filter(v=>v.qty>0).length;
+    const outCount = prod.variants.filter(v=>v.qty<=0).length;
+    productList.insertAdjacentHTML('beforeend', `
+      <div class="item" role="article">
+        <div class="thumb">${img}</div>
+        <div class="meta">
+          <div class="title">${prod.name}</div>
+          <div class="sub">SKU: ${prod.sku} ${prod.price? '• ' + prod.price : ''}</div>
+          <div class="variant">${variantHtml}</div>
+          <div style="margin-top:8px" class="badges">
+            <div class="badge in">In variants: ${inCount}</div>
+            <div class="badge out">Out variants: ${outCount}</div>
+          </div>
+        </div>
+      </div>
+    `);
+  });
+
+  counts.textContent = `Visible variants: ${visible} • In: ${totalIn} • Out: ${totalOut}`;
+}
+
+search.addEventListener('input', render);
+render();
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = JSON.stringify(inventory, null, 2);
+  const blob = new Blob([data], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'inventory.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('importFile').addEventListener('change', function(ev){
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = (e)=>{
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) return alert('JSON must be an array of products');
+      inventory = data;
+      render();
+      alert('Inventory loaded');
+    } catch(err) { alert('Invalid JSON'); }
+  }
+  r.readAsText(f);
+  ev.target.value = null;
+});
+
+const siteUrlInput = document.getElementById('siteUrl');
+const genQrBtn = document.getElementById('genQr');
+const qrImg = document.getElementById('qrImg');
+const downloadQr = document.getElementById('downloadQr');
+const copyLink = document.getElementById('copyLink');
+
+genQrBtn.addEventListener('click', ()=>{
+  const u = (siteUrlInput.value || '').trim();
+  if (!u) return alert('Paste your published site URL (e.g. https://USERNAME.github.io/REPO/)');
+  let url = u;
+  try { const tmp = new URL(u); url = tmp.href; } catch(e) { return alert('Invalid URL') }
+  const encoded = encodeURIComponent(url);
+  const imgUrl = `https://chart.googleapis.com/chart?cht=qr&chs=300x300&chl=${encoded}&chld=L|1`;
+  qrImg.src = imgUrl;
+  qrImg.alt = 'QR for ' + url;
+});
+
+downloadQr.addEventListener('click', ()=>{
+  if (!qrImg.src) return alert('Generate QR first');
+  const a = document.createElement('a'); a.href = qrImg.src; a.download = 'qr.png'; a.click();
+});
+
+copyLink.addEventListener('click', ()=>{
+  const u = (siteUrlInput.value || '').trim();
+  if (!u) return alert('Paste your site URL first');
+  navigator.clipboard?.writeText(u).then(()=>alert('Link copied'));
+});
+
+document.getElementById('hostHelp').addEventListener('click', ()=>{
+  alert('Quick hosting: create GitHub repo, add index.html, enable Pages on main branch -> yoursite: https://USERNAME.github.io/REPO/');
+});
+</script>
+</body>
+</html>
